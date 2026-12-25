@@ -14,62 +14,33 @@ uvicorn main:app --host 0.0.0.0 --port 8002
 
 Swagger UI is at `http://localhost:8002/docs`; OpenAPI JSON is at `/openapi.json`.
 
-## Low risk
+## Generate a portfolio
 
 ```bash
 curl -X POST http://localhost:8002/portfolio/generate \
   -H 'Content-Type: application/json' \
-  -d '{"risk_type":"Low","investment_amount":100000,"investment_tenure":5,"allocation":{"mutual_funds":60,"etfs":25,"debt_funds":15}}'
+  -d '{"risk_type":"MediumHigh","investment_amount":100000,"investment_tenure":5,"tenure_band":"long","expected_return":"12-18%","allocation":{"stocks":70,"etfs":20,"cash":10},"recommended_stocks":["TCS","INFY","RELIANCE","HDFCBANK"]}'
 ```
 
-Response:
+The orchestrator passes `tenure_band`, `expected_return` and `allocation` from the Risk Agent. Integer percentages must total 100.
 
-```json
-{
-  "risk_type": "Low",
-  "investment_amount": 100000,
-  "investment_tenure": 5,
-  "portfolio": [
-    {"instrument": "Index Mutual Fund", "allocation_percentage": 60, "allocation_amount": 60000},
-    {"instrument": "Nifty ETF", "allocation_percentage": 25, "allocation_amount": 25000},
-    {"instrument": "Debt Fund", "allocation_percentage": 15, "allocation_amount": 15000}
-  ],
-  "expected_return": "8-10%",
-  "summary": "Portfolio generated using Risk Agent allocation and user risk profile."
-}
-```
+| Risk type | `allocation` keys | `recommended_stocks` |
+|---|---|---|
+| `Low` | `mutual_funds`, `etfs`, `debt_funds` | Not accepted |
+| `MediumHigh` | `stocks`, `etfs`, `cash` | 2–100 unique symbols from the Research Agent |
 
-The orchestrator passes `risk_type`, `investment_amount`, `investment_tenure`, and `allocation` from the Risk Agent response. Allocation must contain exactly `mutual_funds`, `etfs`, and `debt_funds`; integer percentages must total 100.
+The response contains `portfolio` (each holding has a `category`, percentage, amount, and a `reason` for funds), `expected_return`, `summary`, `suggestions`, and `data_status`.
 
-## Medium/high risk
+- The stock share is split as evenly as possible across the recommended stocks, with earlier symbols receiving any remainder.
+- Each fund asset class uses one fund below ₹10,000 and up to two otherwise.
+- Amounts are calculated to cents using the largest-remainder method, so the total always equals the investment amount.
+- `suggestions` are general pointers chosen by tenure, amount and risk type.
 
-```bash
-curl -X POST http://localhost:8002/portfolio/generate \
-  -H 'Content-Type: application/json' \
-  -d '{"risk_type":"MediumHigh","investment_amount":100000,"investment_tenure":5,"recommended_stocks":["TCS","INFY","RELIANCE","HDFCBANK"]}'
-```
+Invalid requests return HTTP 422. The amount must be a positive JSON number with at most two decimal places; tenure must be a positive whole number. This service does not fetch live prices or estimate security-specific returns.
 
-Response:
+## Data file
 
-```json
-{
-  "risk_type": "MediumHigh",
-  "investment_amount": 100000,
-  "investment_tenure": 5,
-  "portfolio": [
-    {"stock": "TCS", "allocation_percentage": 30, "allocation_amount": 30000},
-    {"stock": "INFY", "allocation_percentage": 25, "allocation_amount": 25000},
-    {"stock": "RELIANCE", "allocation_percentage": 25, "allocation_amount": 25000},
-    {"stock": "HDFCBANK", "allocation_percentage": 20, "allocation_amount": 20000}
-  ],
-  "expected_return": "12-18%",
-  "summary": "Portfolio generated using Research Agent stock recommendations and user risk profile."
-}
-```
-
-The orchestrator combines the Risk Agent's amount and tenure with Research Agent `recommended_stocks`. At least two unique symbols are required. Four stocks receive the example 30/25/25/20 split in supplied order; other counts receive the most even whole-percentage split possible. Symbol order is meaningful. Position amounts are calculated to cents using the largest-remainder method so the total always equals the investment amount.
-
-Invalid requests return HTTP 422. The amount must be a positive JSON number with at most two decimal places; tenure must be a positive whole number. Amounts and return ranges are illustrative; this service does not fetch live prices or estimate security-specific returns. Review the fixed return assumptions before presenting recommendations to investors.
+Funds come from [`data/funds.json`](../../data/funds.json) at the repository root. Entries are generic fund types, not specific schemes. Each has a `name`, `asset_class` (`mutual_funds`, `etfs`, `debt_funds` or `cash`), `tenure_bands`, and `about`. Every asset class needs at least one entry for every tenure band; otherwise the service returns HTTP 503. Edits apply without a restart. Set `PORTFOLIO_DATA_FILE` to an absolute path to use a different file.
 
 ## Tests
 

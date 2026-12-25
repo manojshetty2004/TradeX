@@ -1,0 +1,18 @@
+{
+  "data_status": "sample",
+  "instruments": [
+    {"name": "Conservative Hybrid Fund", "asset_class": "mutual_funds", "tenure_bands": ["short", "medium"], "about": "Holds mostly bonds with a small share of equities"},
+    {"name": "Balanced Advantage Fund", "asset_class": "mutual_funds", "tenure_bands": ["short", "medium"], "about": "Shifts between equities and bonds as conditions change"},
+    {"name": "Nifty 50 Index Fund", "asset_class": "mutual_funds", "tenure_bands": ["long", "very_long"], "about": "Tracks India's 50 largest listed companies"},
+    {"name": "Flexi Cap Fund", "asset_class": "mutual_funds", "tenure_bands": ["long"], "about": "Invests across large, mid and small companies"},
+    {"name": "Nifty Next 50 Index Fund", "asset_class": "mutual_funds", "tenure_bands": ["very_long"], "about": "Tracks the 50 large companies ranked after the Nifty 50"},
+    {"name": "Nifty 50 ETF", "asset_class": "etfs", "tenure_bands": ["short", "medium", "long", "very_long"], "about": "Low-cost basket of India's 50 largest listed companies"},
+    {"name": "Gold ETF", "asset_class": "etfs", "tenure_bands": ["short", "medium", "long"], "about": "Tracks gold, which often moves differently from equities"},
+    {"name": "Nifty Next 50 ETF", "asset_class": "etfs", "tenure_bands": ["very_long"], "about": "Adds large companies outside the Nifty 50"},
+    {"name": "Liquid Fund", "asset_class": "debt_funds", "tenure_bands": ["short"], "about": "Very short-term debt for money you may need soon"},
+    {"name": "Short Duration Debt Fund", "asset_class": "debt_funds", "tenure_bands": ["short", "medium"], "about": "Bonds with short maturities and limited rate risk"},
+    {"name": "Corporate Bond Fund", "asset_class": "debt_funds", "tenure_bands": ["medium", "long", "very_long"], "about": "Mostly high-rated company bonds"},
+    {"name": "Gilt Fund", "asset_class": "debt_funds", "tenure_bands": ["long", "very_long"], "about": "Government bonds; sensitive to interest-rate changes"},
+    {"name": "Liquid Fund", "asset_class": "cash", "tenure_bands": ["short", "medium", "long", "very_long"], "about": "Cash-like buffer for emergencies or later purchases"}
+  ]
+}

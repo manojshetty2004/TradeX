@@ -37,7 +37,7 @@ class _LoginScreenState extends State<LoginScreen> {
       child: TextButton(
         onPressed: onPressed,
         style: TextButton.styleFrom(
-          foregroundColor: _green,
+          foregroundColor: const Color(0xFF15803D),
           padding: EdgeInsets.zero,
           minimumSize: const Size(0, 48),
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
@@ -53,6 +53,8 @@ class _LoginScreenState extends State<LoginScreen> {
       hintStyle: const TextStyle(color: _muted, fontSize: 14),
       prefixIcon: Icon(icon, size: 21, color: const Color(0xFF687D98)),
       suffixIcon: suffix,
+      filled: true,
+      fillColor: Colors.white,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 17),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(13),
@@ -69,7 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F5F9),
+      backgroundColor: const Color(0xFFF7F9FB),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
@@ -99,7 +101,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               const SizedBox(width: 15),
                               const Expanded(
                                 child: Text(
-                                  'Tradex',
+                                  'TradeX',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
@@ -294,7 +296,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ],
                           ),
                           const SizedBox(height: 20),
-                          AnimatedPrimaryButton(
+                          AnimatedPrimaryButton.outlined(
                             text: 'Sign in with Google',
                             icon: const Text(
                               'G',
@@ -303,9 +305,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 fontWeight: FontWeight.w800,
                               ),
                             ),
-                            color: Colors.white,
-                            foregroundColor: _ink,
-                            borderSide: const BorderSide(color: _border),
                             onTap: () => _showMessage(
                               'Google sign-in is not connected yet.',
                             ),

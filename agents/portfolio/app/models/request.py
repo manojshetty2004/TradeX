@@ -5,6 +5,8 @@ from typing import Annotated, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+TenureBand = Literal["short", "medium", "long", "very_long"]
+
 
 class LowAllocation(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -20,11 +22,27 @@ class LowAllocation(BaseModel):
         return self
 
 
+class MediumHighAllocation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    stocks: int = Field(ge=0, le=100, strict=True)
+    etfs: int = Field(ge=0, le=100, strict=True)
+    cash: int = Field(ge=0, le=100, strict=True)
+
+    @model_validator(mode="after")
+    def check_total(self) -> "MediumHighAllocation":
+        if self.stocks + self.etfs + self.cash != 100:
+            raise ValueError("allocation percentages must total 100")
+        return self
+
+
 class BasePortfolioRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     investment_amount: Decimal = Field(gt=0, allow_inf_nan=False, description="Positive amount with up to two decimal places")
     investment_tenure: int = Field(gt=0, strict=True, description="Positive whole-year tenure")
+    tenure_band: TenureBand = Field(description="Tenure band from the Risk Agent response")
+    expected_return: str = Field(min_length=1, max_length=20, description="Illustrative range from the Risk Agent response")
 
     @field_validator("investment_amount", mode="before")
     @classmethod
@@ -49,6 +67,7 @@ class LowPortfolioRequest(BasePortfolioRequest):
 
 class MediumHighPortfolioRequest(BasePortfolioRequest):
     risk_type: Literal["MediumHigh"]
+    allocation: MediumHighAllocation
     recommended_stocks: list[str] = Field(min_length=2, max_length=100)
 
     @field_validator("recommended_stocks")

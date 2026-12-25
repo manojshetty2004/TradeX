@@ -7,6 +7,7 @@ import 'invest_screen.dart';
 import 'portfolio_screen.dart';
 import 'ai_screen.dart';
 import 'profile_screen.dart';
+import '../models/investment.dart';
 import '../services/api_service.dart';
 
 class AppShell extends StatefulWidget {
@@ -20,6 +21,8 @@ class AppShell extends StatefulWidget {
 
 class _AppShellState extends State<AppShell>
     with SingleTickerProviderStateMixin {
+  /// In memory only: logging out disposes this shell and the list with it.
+  final _investments = ValueNotifier<List<Investment>>(const []);
   final _investmentKey = GlobalKey<InvestScreenState>();
   late final _controller = AnimationController(
     vsync: this,
@@ -31,12 +34,32 @@ class _AppShellState extends State<AppShell>
     curve: Curves.easeInOut,
   );
   late final List<Widget> _pages = [
-    HomeScreen(onNavigate: _select),
-    InvestScreen(key: _investmentKey, apiService: widget.apiService),
-    const PortfolioScreen(),
-    const AiScreen(),
-    const ProfileScreen(),
+    _withInvestments(
+      (investments) =>
+          HomeScreen(onNavigate: _select, investments: investments),
+    ),
+    InvestScreen(
+      key: _investmentKey,
+      apiService: widget.apiService,
+      onInvest: (investment) =>
+          _investments.value = [investment, ..._investments.value],
+      onViewProfile: () => _select(4),
+    ),
+    _withInvestments(
+      (investments) => PortfolioScreen(
+        investments: investments,
+        onInvest: () => _select(1),
+      ),
+    ),
+    _withInvestments((investments) => AiScreen(investments: investments)),
+    _withInvestments((investments) => ProfileScreen(investments: investments)),
   ];
+  Widget _withInvestments(Widget Function(List<Investment>) builder) =>
+      ValueListenableBuilder(
+        valueListenable: _investments,
+        builder: (_, investments, _) => builder(investments),
+      );
+
   int _index = 0;
   int? _previous;
 
@@ -67,6 +90,7 @@ class _AppShellState extends State<AppShell>
 
   @override
   void dispose() {
+    _investments.dispose();
     _curve.dispose();
     _controller.dispose();
     super.dispose();

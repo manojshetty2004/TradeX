@@ -74,7 +74,7 @@ void main() {
         await tester.ensureVisible(find.text('Invest Now'));
         await tester.tap(find.text('Invest Now'));
         await tester.pumpAndSettle();
-        expect(find.text('Investment preview'), findsOneWidget);
+        expect(find.text('Added to your profile'), findsOneWidget);
         await tester.tap(find.text('Done'));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.byTooltip('Back'));
@@ -141,4 +141,101 @@ void main() {
       expect(find.text('Choose Your Risk Level'), findsOneWidget);
     },
   );
+
+  testWidgets('Plan shows many holdings, suggestions and stock ideas', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 568);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    Map<String, dynamic> stock(String symbol) => {
+      'symbol': symbol,
+      'name': '$symbol Industries Limited',
+      'sector': 'Consumer goods',
+      'volatility': 'lower',
+      'reason': 'Reason for $symbol.',
+    };
+    final symbols = List.generate(12, (index) => 'STOCK$index');
+    Map<String, dynamic>? sent;
+    final api = ApiService(
+      client: MockClient((request) async {
+        sent = jsonDecode(request.body) as Map<String, dynamic>;
+        return http.Response(
+          jsonEncode({
+            'risk_analysis': {
+              'strategy': 'Growth',
+              'risk_summary': 'Matched to your tenure.',
+            },
+            'research_results': {
+              'recommended_stocks': symbols,
+              'stock_details': symbols.map(stock).toList(),
+              'alternatives': [stock('OTHER')],
+              'market_sentiment': 'Not assessed',
+              'summary': 'Selected 12 stocks.',
+            },
+            'portfolio_allocation': [
+              for (final symbol in symbols)
+                {
+                  'stock': symbol,
+                  'category': 'Stock',
+                  'allocation_percentage': 8,
+                  'allocation_amount': 4000,
+                },
+              {
+                'instrument': 'Liquid Fund',
+                'category': 'Cash buffer',
+                'reason': 'A cash-like buffer.',
+                'allocation_percentage': 4,
+                'allocation_amount': 2000,
+              },
+            ],
+            'expected_return': '12-18%',
+            'final_recommendation': 'Portfolio generated.',
+            'portfolio': {
+              'suggestions': ['Rebalance once a year.'],
+            },
+          }),
+          200,
+        );
+      }),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(1.3)),
+          child: child!,
+        ),
+        home: AppShell(apiService: api),
+      ),
+    );
+    await tester.ensureVisible(find.byTooltip('Invest'));
+    await tester.tap(find.byTooltip('Invest'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Select Medium / High Risk'));
+    await tester.tap(find.text('Select Medium / High Risk'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('10 Years'));
+    await tester.tap(find.text('10 Years'));
+    await tester.ensureVisible(find.text('Generate Plan'));
+    await tester.tap(find.text('Generate Plan'));
+    await tester.pumpAndSettle();
+    expect(sent, {
+      'risk_type': 'MediumHigh',
+      'investment_amount': 50000,
+      'investment_tenure': 10,
+    });
+    expect(find.text('STOCK11'), findsOneWidget);
+    expect(
+      find.text('STOCK0 Industries Limited · Consumer goods'),
+      findsOneWidget,
+    );
+    expect(find.text('Reason for STOCK0.'), findsOneWidget);
+    expect(find.text('Cash buffer'), findsOneWidget);
+    expect(find.text('Rebalance once a year.'), findsOneWidget);
+    expect(find.text('OTHER'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

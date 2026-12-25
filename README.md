@@ -1,8 +1,8 @@
-# Tradex - Multi-Agent AI Investment Platform
+# TradeX - Multi-Agent AI Investment Platform
 
 ## Overview
 
-Tradex is a multi-agent AI-powered investment platform designed to provide personalized investment recommendations based on user risk profile, investment amount, and tenure.
+TradeX is a multi-agent AI-powered investment platform designed to provide personalized investment recommendations based on user risk profile, investment amount, and tenure.
 
 The system combines market research, risk assessment, and portfolio management through independent AI agents working together to generate intelligent investment strategies.
 
@@ -46,8 +46,8 @@ Risk Agent :8001
                               Portfolio Agent :8002
 ```
 
-Each agent is an independent FastAPI service. The Research Agent currently
-returns clearly labeled sample data from `data/research.json`. There is no database or authentication
+Each agent is an independent FastAPI service. Stocks and funds come from clearly
+labeled sample data in `data/`. There is no database or authentication
 service yet.
 
 ## Project Structure
@@ -59,7 +59,7 @@ agents/
   portfolio/     Final allocation
 orchestrator/    Public API that coordinates the agents
 frontend/app/    Flutter app
-data/            Data the Research Agent reads (research.json)
+data/            Sample data the agents read (stocks.json, funds.json)
 scripts/         Local development scripts
 ```
 

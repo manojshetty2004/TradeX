@@ -67,7 +67,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         const SizedBox(height: 20),
 
                         const Text(
-                          "Tradex",
+                          "TradeX",
                           style: TextStyle(
                             fontSize: 42,
                             fontWeight: FontWeight.bold,
@@ -80,7 +80,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         const Text(
                           "Smart Investing Powered by AI",
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 16, color: Colors.grey),
+                          style: TextStyle(fontSize: 16, color: Color(0xFF657B98)),
                         ),
 
                         const Spacer(),
@@ -88,20 +88,21 @@ class _SplashScreenState extends State<SplashScreen> {
                         SizedBox(
                           width: 120,
                           child: LinearProgressIndicator(
-                            color: Colors.green,
-                            backgroundColor: Colors.grey.shade300,
+                            color: const Color(0xFF22C55E),
+                            backgroundColor: const Color(0xFFE5E7EB),
+                            borderRadius: BorderRadius.circular(4),
                           ),
                         ),
 
                         const SizedBox(height: 15),
 
                         const Text(
-                          "SECURING CONNECTION...",
+                          "GETTING THINGS READY...",
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 12,
                             letterSpacing: 1.5,
-                            color: Colors.grey,
+                            color: Color(0xFF657B98),
                           ),
                         ),
 

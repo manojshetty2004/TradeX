@@ -1,15 +1,22 @@
 import '../widgets/animated_primary_button.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/investment.dart';
+import '../theme/app_theme.dart';
+import '../utils/format.dart';
+import '../widgets/app_ui.dart';
+
 const _background = Color(0xFFF7F9FB);
-const _surface = Color(0xFFF1F5F9);
+const _surface = Colors.white;
 const _border = Color(0xFFE5E7EB);
 const _ink = Color(0xFF131C30);
 const _muted = Color(0xFF657B98);
 const _green = Color(0xFF1BC45B);
 
 class AiScreen extends StatefulWidget {
-  const AiScreen({super.key});
+  const AiScreen({super.key, this.investments = const []});
+
+  final List<Investment> investments;
 
   @override
   State<AiScreen> createState() => _AiScreenState();
@@ -20,7 +27,7 @@ class _AiScreenState extends State<AiScreen> {
     (
       user: false,
       text:
-          'Hi! Ask about stocks, investment concepts, or the sample portfolio shown in this app. This demo uses prepared replies, with no live prices or access to your accounts.',
+          'Hi! Ask about stocks, investment concepts, or the plans you added in this session. This demo uses prepared replies, with no live prices or access to your accounts.',
     ),
   ];
 
@@ -33,7 +40,10 @@ class _AiScreenState extends State<AiScreen> {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
     ),
-    builder: (_) => _InvestmentChat(messages: _messages),
+    builder: (_) => _InvestmentChat(
+      messages: _messages,
+      investments: widget.investments,
+    ),
   );
 
   Widget _text(
@@ -103,24 +113,13 @@ class _AiScreenState extends State<AiScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 600),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+            padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                _text('AI Insights', size: 21, bold: true),
-                const SizedBox(height: 4),
-                _text(
-                  'Personalized Quantum Intelligence Picks',
-                  size: 12,
-                  color: const Color(0xFF485B77),
-                ),
+                const ScreenTitle('AI Insights', 'Sample picks and portfolio ideas'),
                 const SizedBox(height: 22),
-                _text(
-                  'HIGH CONVICTION PICKS',
-                  size: 13,
-                  color: const Color(0xFF485B77),
-                  bold: true,
-                ),
+                const SectionTitle('Sample pick'),
                 const SizedBox(height: 12),
                 _panel(
                   Column(
@@ -164,7 +163,7 @@ class _AiScreenState extends State<AiScreen> {
                             _text(
                               'AI THESIS',
                               size: 10,
-                              color: const Color(0xFF00AD49),
+                              color: appAccentTextColor,
                               bold: true,
                             ),
                             const SizedBox(height: 5),
@@ -189,7 +188,7 @@ class _AiScreenState extends State<AiScreen> {
                                 _text(
                                   '15.4%',
                                   size: 16,
-                                  color: const Color(0xFF00AD49),
+                                  color: appAccentTextColor,
                                   bold: true,
                                 ),
                               ],
@@ -283,7 +282,8 @@ class _AiScreenState extends State<AiScreen> {
 }
 
 class _InvestmentChat extends StatefulWidget {
-  const _InvestmentChat({required this.messages});
+  const _InvestmentChat({required this.messages, required this.investments});
+  final List<Investment> investments;
   final List<({bool user, String text})> messages;
 
   @override
@@ -301,22 +301,34 @@ class _InvestmentChatState extends State<_InvestmentChat> {
     super.dispose();
   }
 
+  String _portfolioSummary() {
+    final investments = widget.investments;
+    if (investments.isEmpty) {
+      return 'You have not added any investments in this session. Generate a plan in Market and tap Invest Now to add one.';
+    }
+    final split = investments.byCategory
+        .map((item) => '${item.category} ${formatRupees(item.amount)}')
+        .join(', ');
+    final plans = investments.length == 1 ? '1 plan' : '${investments.length} plans';
+    return 'You have added ${formatRupees(investments.total)} across $plans: $split. These are demo entries that clear when you log out; no trades have been executed.';
+  }
+
   String _reply(String question) {
     final text = question.toLowerCase();
     if (RegExp(r'\b(price|today|latest|live|news|quote)\b').hasMatch(text)) {
-      return 'Live prices and news are not connected in this demo. I can explain stock concepts or summarize the sample portfolio displayed in the app.';
+      return 'Live prices and news are not connected in this demo. I can explain stock concepts or summarize the plans you added in this session.';
     }
     if (RegExp(
       r'\b(my|portfolio|invested|holdings|transactions|done)\b',
     ).hasMatch(text)) {
-      return 'The sample Portfolio screen shows ₹3,50,000 invested, ₹4,85,230 current value, and ₹1,35,230 unrealized profit (+38.6%). Its allocation is Stocks 45%, Mutual Funds 35%, and F&O 20%. The listed transactions are RELIANCE (buy), TCS (sell), and Axis Bluechip (SIP). These are demo figures, not your connected investments; no trades have been executed by this app.';
+      return _portfolioSummary();
     }
     if (text.contains('hdfc') ||
         RegExp(r'\b(buy|sell|pick|recommend)\b').hasMatch(text)) {
       return 'The HDFC Bank card is a static design example, including its 15.4% target and 30-day timeframe. It is not a current forecast or personalized buy recommendation. Live research and suitability analysis are not connected yet.';
     }
     if (RegExp(r'\b(sip|mutual|funds|fund)\b').hasMatch(text)) {
-      return 'A mutual fund pools money into a portfolio managed under a stated strategy. A SIP is a way to invest a fixed amount at regular intervals. Both the fund’s holdings and fees matter, and values can rise or fall. The Axis Bluechip SIP shown in this app is a sample transaction.';
+      return 'A mutual fund pools money into a portfolio managed under a stated strategy. A SIP is a way to invest a fixed amount at regular intervals. Both the fund’s holdings and fees matter, and values can rise or fall.';
     }
     if (RegExp(
       r'\b(rebalance|rebalancing|diversification|diversify|allocation|risk)\b',
@@ -326,12 +338,12 @@ class _InvestmentChatState extends State<_InvestmentChat> {
     if (RegExp(
       r'\b(stock|stocks|equity|equities|share|shares)\b',
     ).hasMatch(text)) {
-      return 'A stock represents ownership in a company. Its price can change with business performance, expectations, and market conditions. Returns can include price changes and dividends, but losses are possible. You can also ask about mutual funds, diversification, or the sample portfolio.';
+      return 'A stock represents ownership in a company. Its price can change with business performance, expectations, and market conditions. Returns can include price changes and dividends, but losses are possible. You can also ask about mutual funds, diversification, or your plans.';
     }
     if (RegExp(r'\b(return|returns|profit|loss|performance)\b').hasMatch(text)) {
-      return 'Unrealized profit is current value minus invested value before selling. In the sample portfolio, ₹4,85,230 − ₹3,50,000 = ₹1,35,230, approximately 38.6% of invested value. The app’s projected returns are illustrative, not guaranteed outcomes.';
+      return 'Unrealized profit is current value minus invested value before selling. For example, ₹1,00,000 that grows to ₹1,10,000 is a ₹10,000 profit, or 10%. Live prices are not connected, so this app does not show profit for your plans. The app’s projected returns are illustrative, not guaranteed outcomes.';
     }
-    return 'This local demo supports stock basics, mutual funds and SIPs, risk and rebalancing, and the sample portfolio. Try “Explain stocks”, “What is a SIP?”, or “Show my investments”. Free-form AI answers will be available when the AI service is connected.';
+    return 'This local demo supports stock basics, mutual funds and SIPs, risk and rebalancing, and the plans you added in this session. Try “Explain stocks”, “What is a SIP?”, or “Show my investments”. Free-form AI answers will be available when the AI service is connected.';
   }
 
   void _send([String? prompt]) {
@@ -506,9 +518,8 @@ class _InvestmentChatState extends State<_InvestmentChat> {
                           ? null
                           : () => _send(),
                       style: IconButton.styleFrom(
-                        backgroundColor: Colors.white,
-                        foregroundColor: primaryButtonColor,
-                        side: const BorderSide(color: _border),
+                        backgroundColor: primaryButtonColor,
+                        foregroundColor: _ink,
                         elevation: 0,
                       ),
                       icon: const Icon(Icons.send_rounded),

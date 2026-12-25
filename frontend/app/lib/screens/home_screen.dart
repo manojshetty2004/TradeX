@@ -1,17 +1,38 @@
 import '../widgets/animated_primary_button.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/investment.dart';
+import '../theme/app_theme.dart';
+import '../utils/format.dart';
+import '../widgets/app_ui.dart';
+
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, this.onNavigate});
+  const HomeScreen({
+    super.key,
+    this.onNavigate,
+    this.investments = const [],
+  });
+
+  final List<Investment> investments;
 
   final ValueChanged<int>? onNavigate;
 
   static const _background = Color(0xFFF7F9FB);
-  static const _surface = Color(0xFFF1F5F9);
   static const _border = Color(0xFFE5E7EB);
   static const _ink = Color(0xFF131C30);
   static const _muted = Color(0xFF657B98);
-  static const _green = Color(0xFF00C853);
+
+  static String get _greeting => switch (DateTime.now().hour) {
+    < 12 => 'Good Morning,',
+    < 17 => 'Good Afternoon,',
+    _ => 'Good Evening,',
+  };
+
+  String get _riskLabel {
+    final risks = investments.map((item) => item.risk).toSet();
+    if (risks.isEmpty) return '—';
+    return risks.length == 1 ? risks.single : 'Mixed';
+  }
 
   void _comingSoon(BuildContext context, String feature) {
     ScaffoldMessenger.of(context)
@@ -20,7 +41,7 @@ class HomeScreen extends StatelessWidget {
   }
 
   BoxDecoration _panel(double radius) => BoxDecoration(
-    color: _surface,
+    color: Colors.white,
     border: Border.all(color: _border),
     borderRadius: BorderRadius.circular(radius),
     boxShadow: const [],
@@ -167,9 +188,14 @@ class HomeScreen extends StatelessWidget {
       child: Column(
         children: [
           Container(
-            width: 48,
-            height: 48,
-            decoration: _actionPanel(),
+            width: 56,
+            height: 56,
+            decoration: green
+                ? BoxDecoration(
+                    color: appAccentTintColor,
+                    borderRadius: BorderRadius.circular(16),
+                  )
+                : _actionPanel(),
             child: AnimatedButtonInteraction(
               child: IconButton(
                 tooltip: label,
@@ -185,7 +211,7 @@ class HomeScreen extends StatelessWidget {
                     _comingSoon(context, label);
                   }
                 },
-                icon: Icon(icon, color: green ? _green : _ink, size: 25),
+                icon: Icon(icon, color: green ? appAccentTextColor : _ink, size: 25),
               ),
             ),
           ),
@@ -214,7 +240,7 @@ class HomeScreen extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -222,28 +248,31 @@ class HomeScreen extends StatelessWidget {
                     children: [
                       const CircleAvatar(
                         radius: 20,
-                        backgroundColor: Color(0xFFE1E9EF),
+                        backgroundColor: appAccentTintColor,
                         child: Text(
-                          'AY',
+                          'AS',
                           style: TextStyle(
                             fontSize: 14,
-                            color: _ink,
+                            color: appAccentTextColor,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Good Morning,',
-                              style: TextStyle(fontSize: 12, color: _muted),
+                              _greeting,
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: _muted,
+                              ),
                             ),
-                            SizedBox(height: 3),
-                            Text(
-                              'Alex Young',
+                            const SizedBox(height: 3),
+                            const Text(
+                              'Alex Sharma',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -278,14 +307,10 @@ class HomeScreen extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            icon: const Badge(
-                              smallSize: 5,
-                              backgroundColor: _green,
-                              child: Icon(
-                                Icons.notifications_none_rounded,
-                                size: 24,
-                                color: _ink,
-                              ),
+                            icon: const Icon(
+                              Icons.notifications_none_rounded,
+                              size: 24,
+                              color: _ink,
                             ),
                           ),
                         ),
@@ -293,129 +318,20 @@ class HomeScreen extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  Container(
-                    padding: const EdgeInsets.all(19),
-                    decoration: _panel(20),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'TOTAL PORTFOLIO VALUE',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Color(0xFF485B77),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        const FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.baseline,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                '₹0',
-                                style: TextStyle(
-                                  fontSize: 34,
-                                  letterSpacing: 1,
-                                  fontWeight: FontWeight.w800,
-                                  color: _ink,
-                                ),
-                              ),
-                              SizedBox(width: 8),
-                              Text(
-                                'INR',
-                                style: TextStyle(fontSize: 12, color: _muted),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        const Wrap(
-                          spacing: 4,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            Icon(Icons.trending_up, color: _green, size: 16),
-                            Text(
-                              '₹0 (0%)',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: _green,
-                              ),
-                            ),
-                            Text(
-                              "Today's P&L",
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Color(0xFF899BB4),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 20),
-                        const Divider(height: 1, color: _border),
-                        const SizedBox(height: 16),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'MARKET SENTIMENT',
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: _muted,
-                                    ),
-                                  ),
-                                  SizedBox(height: 6),
-                                  Wrap(
-                                    crossAxisAlignment:
-                                        WrapCrossAlignment.center,
-                                    children: [
-                                      Icon(
-                                        Icons.circle,
-                                        size: 8,
-                                        color: _green,
-                                      ),
-                                      SizedBox(width: 6),
-                                      Text(
-                                        'Bullish',
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          fontWeight: FontWeight.w700,
-                                          color: _ink,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.end,
-                                children: [
-                                  const Text(
-                                    'RISK ASSESSMENT',
-                                    textAlign: TextAlign.end,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      color: _muted,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  _badge('Low Risk'),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
+                  AppHero(
+                    label: 'TOTAL PORTFOLIO VALUE',
+                    value: formatRupees(investments.total),
+                    note: investments.isEmpty
+                        ? 'Create a plan to start your portfolio.'
+                        : 'Demo amount invested this session',
+                    stats: [
+                      ('PLANS', '${investments.length}'),
+                      ('HOLDINGS', '${investments.combinedHoldings.length}'),
+                      ('RISK', _riskLabel),
+                    ],
+                    child: investments.isEmpty
+                        ? null
+                        : AllocationBar(investments),
                   ),
                   const SizedBox(height: 20),
                   Row(
@@ -431,7 +347,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 17),
+                  const SizedBox(height: 24),
                   Row(
                     children: [
                       const Expanded(
@@ -448,7 +364,7 @@ class HomeScreen extends StatelessWidget {
                         child: TextButton(
                           onPressed: () => _showRecommendations(context),
                           style: TextButton.styleFrom(
-                            foregroundColor: const Color(0xFF00AD49),
+                            foregroundColor: appAccentTextColor,
                             padding: EdgeInsets.zero,
                             minimumSize: const Size(58, 40),
                           ),

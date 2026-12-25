@@ -3,6 +3,9 @@ import 'package:material_ui/material_ui.dart';
 const appBorderColor = Color(0xFFE5E7EB);
 const appAccentColor = Color(0xFF22C55E);
 const appInkColor = Color(0xFF131C30);
+const appMutedColor = Color(0xFF657B98);
+const appAccentTextColor = Color(0xFF15803D);
+const appAccentTintColor = Color(0xFFDCFCE7);
 
 /// Flat surfaces for every state, including pressed buttons and modal surfaces.
 abstract final class AppTheme {
@@ -18,6 +21,23 @@ abstract final class AppTheme {
         borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
     ),
+  );
+
+  /// Text and icon buttons sit directly on the surface behind them.
+  static const textButtonStyle = ButtonStyle(
+    elevation: WidgetStatePropertyAll(0),
+    backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+    foregroundColor: WidgetStatePropertyAll(appAccentTextColor),
+    shape: WidgetStatePropertyAll(
+      RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(12)),
+      ),
+    ),
+  );
+  static const iconButtonStyle = ButtonStyle(
+    elevation: WidgetStatePropertyAll(0),
+    backgroundColor: WidgetStatePropertyAll(Colors.transparent),
+    foregroundColor: WidgetStatePropertyAll(appInkColor),
   );
 
   static ThemeData get light => ThemeData(
@@ -46,8 +66,8 @@ abstract final class AppTheme {
     elevatedButtonTheme: const ElevatedButtonThemeData(style: buttonStyle),
     filledButtonTheme: const FilledButtonThemeData(style: buttonStyle),
     outlinedButtonTheme: const OutlinedButtonThemeData(style: buttonStyle),
-    textButtonTheme: const TextButtonThemeData(style: buttonStyle),
-    iconButtonTheme: const IconButtonThemeData(style: buttonStyle),
+    textButtonTheme: const TextButtonThemeData(style: textButtonStyle),
+    iconButtonTheme: const IconButtonThemeData(style: iconButtonStyle),
     chipTheme: const ChipThemeData(
       elevation: 0,
       pressElevation: 0,
@@ -67,6 +87,7 @@ abstract final class AppTheme {
       surfaceTintColor: Colors.transparent,
     ),
     bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: Colors.white,
       elevation: 0,
       modalElevation: 0,
       surfaceTintColor: Colors.transparent,
@@ -76,6 +97,7 @@ abstract final class AppTheme {
       ),
     ),
     dialogTheme: const DialogThemeData(
+      backgroundColor: Colors.white,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       shape: RoundedRectangleBorder(
@@ -87,6 +109,10 @@ abstract final class AppTheme {
       elevation: 0,
       surfaceTintColor: Colors.transparent,
     ),
-    snackBarTheme: const SnackBarThemeData(elevation: 0),
+    snackBarTheme: const SnackBarThemeData(
+      elevation: 0,
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: appInkColor,
+    ),
   );
 }

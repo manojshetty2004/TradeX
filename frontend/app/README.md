@@ -1,4 +1,4 @@
-# Tradex app
+# TradeX app
 
 ## Run the app with plan generation
 

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_theme.dart';
 import 'animated_primary_button.dart';
 
 /// Shared tab controls with the same press feedback as other app actions.
@@ -24,7 +25,7 @@ class AnimatedAppNavigation extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Material(
     elevation: 0,
-    color: const Color(0xFFF7F9FB),
+    color: Colors.white,
     child: SafeArea(
       top: false,
       child: Padding(
@@ -33,8 +34,8 @@ class AnimatedAppNavigation extends StatelessWidget {
           children: List.generate(_tabs.length, (index) {
             final selected = currentIndex == index;
             final color = selected
-                ? primaryButtonColor
-                : const Color(0xFF657B98);
+                ? appAccentTextColor
+                : appMutedColor;
             return Expanded(
               child: Semantics(
                 selected: selected,
@@ -44,16 +45,34 @@ class AnimatedAppNavigation extends StatelessWidget {
                     borderRadius: BorderRadius.circular(16),
                     splashFactory: InkRipple.splashFactory,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      padding: const EdgeInsets.symmetric(vertical: 6),
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(_tabs[index].$1, color: color, size: 24),
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: selected
+                                  ? appAccentTintColor
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 14,
+                                vertical: 3,
+                              ),
+                              child: Icon(
+                                _tabs[index].$1,
+                                color: color,
+                                size: 24,
+                              ),
+                            ),
+                          ),
                           const SizedBox(height: 4),
                           Text(
                             _tabs[index].$2,
                             style: TextStyle(
-                              fontSize: 10,
+                              fontSize: 11,
                               color: color,
                               fontWeight: selected
                                   ? FontWeight.w600

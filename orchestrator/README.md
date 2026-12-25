@@ -21,7 +21,7 @@ Agent URLs are configurable through `RISK_AGENT_URL`, `RESEARCH_AGENT_URL`, and 
 
 The response contains `risk_analysis`, optional `research_results`, `portfolio_allocation`, `expected_return`, `final_recommendation`, and the full `portfolio` response. Validation failures return 422; downstream failures return 503 with the agent name. `GET /agents/status` checks each agent's OpenAPI endpoint. `GET /agents/logs` returns the last 200 in-process workflow events, without investment amounts. Events reset when the process restarts and are per-worker; use centralized logging if persistence is required.
 
-Research Agent contract expected by the orchestrator: `POST /research/analyze` accepts the same three input fields as `/recommend` and returns an object containing `recommended_stocks` with at least two symbols. It may also return `market_sentiment`. The orchestrator forwards the stock list to Portfolio Agent.
+Research Agent contract expected by the orchestrator: `POST /research/analyze` accepts the same three input fields as `/recommend` plus the Risk Agent's `tenure_band`, and returns an object containing `recommended_stocks` with at least two symbols. It may also return `market_sentiment`. The orchestrator forwards the stock list, together with the Risk Agent's `allocation`, `tenure_band` and `expected_return`, to Portfolio Agent.
 
 For Flutter, run with `--dart-define=TRADEX_API_BASE_URL=https://your-orchestrator.example` in deployment. The development default is `http://127.0.0.1:8000` (Android emulator: `http://10.0.2.2:8000`). The app offers whole-year tenures to match the agent APIs.
 

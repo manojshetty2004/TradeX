@@ -34,7 +34,7 @@ void main() {
       );
       await tester.tap(find.text('Show my investments'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('₹3,50,000 invested'), findsOneWidget);
+      expect(find.textContaining('You have not added any investments'), findsOneWidget);
       await tester.enterText(
         find.byType(TextField),
         'What is the stock price today?',

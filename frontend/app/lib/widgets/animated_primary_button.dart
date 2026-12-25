@@ -60,10 +60,21 @@ class AnimatedPrimaryButton extends StatefulWidget {
     required this.onTap,
     this.icon,
     this.loading = false,
-    this.color = Colors.white,
+    this.color = primaryButtonColor,
     this.foregroundColor = appInkColor,
-    this.borderSide = const BorderSide(color: appBorderColor),
+    this.borderSide = BorderSide.none,
   });
+
+  /// White, bordered variant for secondary actions.
+  const AnimatedPrimaryButton.outlined({
+    super.key,
+    required this.text,
+    required this.onTap,
+    this.icon,
+    this.loading = false,
+    this.foregroundColor = appInkColor,
+  }) : color = Colors.white,
+       borderSide = const BorderSide(color: appBorderColor);
 
   final String text;
   final Widget? icon;
@@ -264,10 +275,10 @@ class _AnimatedButtonInteractionState extends State<AnimatedButtonInteraction> {
       child: Theme(
         data: Theme.of(context).copyWith(
           textButtonTheme: const TextButtonThemeData(
-            style: AppTheme.buttonStyle,
+            style: AppTheme.textButtonStyle,
           ),
           iconButtonTheme: const IconButtonThemeData(
-            style: AppTheme.buttonStyle,
+            style: AppTheme.iconButtonStyle,
           ),
           chipTheme: Theme.of(context).chipTheme.copyWith(
             elevation: 0,

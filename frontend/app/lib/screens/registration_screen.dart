@@ -121,7 +121,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
     hintStyle: const TextStyle(fontSize: 14, color: Color(0xFF657B98)),
     prefixIcon: prefix,
     filled: true,
-    fillColor: _surface,
+    fillColor: Colors.white,
     contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(13),
@@ -138,11 +138,9 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
   );
 
   Widget _button(String label, VoidCallback action, {bool primary = true}) =>
-      AnimatedPrimaryButton(
-        text: label,
-        onTap: action,
-        foregroundColor: primary ? primaryButtonColor : _ink,
-      );
+      primary
+      ? AnimatedPrimaryButton(text: label, onTap: action)
+      : AnimatedPrimaryButton.outlined(text: label, onTap: action);
 
   Widget _label(String label) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
@@ -213,7 +211,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
           children: [
             const Icon(Icons.trending_up, color: _green, size: 26),
             const SizedBox(width: 14),
-            Expanded(child: _text('Tradex', size: 20, bold: true)),
+            Expanded(child: _text('TradeX', size: 20, bold: true)),
             AnimatedButtonInteraction(
               child: TextButton(
                 onPressed: () => showDialog<void>(
@@ -236,7 +234,7 @@ class _RegistrationScreenState extends State<RegistrationScreen> {
                 ),
                 child: const Text(
                   'Need help?',
-                  style: TextStyle(color: Color(0xFF00AD49)),
+                  style: TextStyle(color: Color(0xFF15803D)),
                 ),
               ),
             ),

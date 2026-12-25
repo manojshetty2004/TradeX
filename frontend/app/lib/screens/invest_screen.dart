@@ -3,7 +3,11 @@ import '../widgets/animated_primary_button.dart';
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import '../models/investment.dart';
 import '../services/api_service.dart';
+import '../theme/app_theme.dart';
+import '../utils/format.dart';
+import '../widgets/app_ui.dart';
 
 const _background = Color(0xFFF7F9FB);
 const _ink = Color(0xFF131C30);
@@ -15,23 +19,26 @@ const _colors = [
   Color(0xFF3B82F6),
   Color(0xFFF59E0B),
   Color(0xFF8B5CF6),
+  Color(0xFFEF4444),
+  Color(0xFF14B8A6),
+  Color(0xFFEC4899),
+  Color(0xFF6366F1),
+  Color(0xFF84CC16),
+  Color(0xFFF97316),
+  Color(0xFF64748B),
 ];
 
-String _money(num value) {
-  final digits = value.round().toString();
-  if (digits.length <= 3) return '₹$digits';
-  final head = digits.substring(0, digits.length - 3);
-  final groups = head.replaceAllMapped(
-    RegExp(r'(\d)(?=(\d{2})+$)'),
-    (m) => '${m[1]},',
-  );
-  return '₹$groups,${digits.substring(digits.length - 3)}';
-}
-
 class InvestScreen extends StatefulWidget {
-  const InvestScreen({super.key, this.apiService});
+  const InvestScreen({
+    super.key,
+    this.apiService,
+    this.onInvest,
+    this.onViewProfile,
+  });
 
   final ApiService? apiService;
+  final ValueChanged<Investment>? onInvest;
+  final VoidCallback? onViewProfile;
 
   @override
   State<InvestScreen> createState() => InvestScreenState();
@@ -46,6 +53,7 @@ class InvestScreenState extends State<InvestScreen> {
   int _tenure = 1;
   Map<String, dynamic>? _recommendationData;
   bool _loading = false;
+  bool _invested = false;
   static const _tenures = [
     '1 Year',
     '3 Years',
@@ -82,6 +90,7 @@ class InvestScreenState extends State<InvestScreen> {
       if (!mounted) return;
       setState(() {
         _recommendationData = data;
+        _invested = false;
         _step = 2;
       });
     } on ApiException catch (error) {
@@ -90,6 +99,62 @@ class InvestScreenState extends State<InvestScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Adds the plan to the profile once, however often the button is tapped.
+  void _invest() {
+    if (!_invested) {
+      final data = _recommendationData!;
+      widget.onInvest?.call(
+        Investment(
+          amount: _value,
+          risk: _risk,
+          tenure: _tenures[_tenure],
+          strategy: data['risk_analysis']['strategy'].toString(),
+          expectedReturn: data['expected_return'].toString(),
+          holdings: [
+            for (final item in data['portfolio_allocation'] as List<dynamic>)
+              (
+                name: (item['instrument'] ?? item['stock']).toString(),
+                category:
+                    (item['category'] ??
+                            (item['stock'] != null ? 'Stock' : 'Other'))
+                        .toString(),
+                percentage: (item['allocation_percentage'] as num).toInt(),
+                amount: item['allocation_amount'] as num,
+              ),
+          ],
+        ),
+      );
+      _invested = true;
+    }
+    showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        elevation: 0,
+        title: const Text('Added to your profile'),
+        content: Text(
+          '${formatRupees(_value)} • $_risk • ${_tenures[_tenure]}\n\nThis is a demo. No real money has been invested, and this is removed when you log out.',
+        ),
+        actions: [
+          AnimatedButtonInteraction(
+            child: TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Done'),
+            ),
+          ),
+          AnimatedButtonInteraction(
+            child: TextButton(
+              onPressed: () {
+                Navigator.pop(context);
+                widget.onViewProfile?.call();
+              },
+              child: const Text('View Profile'),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _text(
@@ -107,11 +172,9 @@ class InvestScreenState extends State<InvestScreen> {
   );
 
   Widget _button(String title, VoidCallback onPressed, {bool primary = true}) =>
-      AnimatedPrimaryButton(
-        text: title,
-        onTap: onPressed,
-        foregroundColor: primary ? primaryButtonColor : _ink,
-      );
+      primary
+      ? AnimatedPrimaryButton(text: title, onTap: onPressed)
+      : AnimatedPrimaryButton.outlined(text: title, onTap: onPressed);
 
   Widget _panel(
     Widget child, {
@@ -133,14 +196,14 @@ class InvestScreenState extends State<InvestScreen> {
     final accent = low ? _green : const Color(0xFFF59E0B);
     final points = low
         ? [
-            ('Mutual Funds', 'Top conservative & hybrid funds'),
-            ('Stable Returns', 'Predictable wealth growth over time'),
-            ('Lower Risk', 'Capital preservation is prioritized'),
+            ('Mutual Funds & ETFs', 'Fund types matched to your tenure'),
+            ('Debt Funds', 'A larger cushion for shorter plans'),
+            ('Lower Risk', 'Smaller swings, though values can still fall'),
           ]
         : [
-            ('Stocks & Equities', 'Direct trading in shares'),
-            ('Futures & Options', 'Leveraged trading instruments'),
-            ('Higher Return', 'Aggressive potential portfolio yield'),
+            ('Stocks', 'A spread of companies matched to your tenure'),
+            ('ETFs & Cash', 'A cushion against market swings'),
+            ('Higher Risk', 'More growth potential, with larger falls'),
           ];
     return _panel(
       Column(
@@ -171,7 +234,7 @@ class InvestScreenState extends State<InvestScreen> {
                         borderRadius: BorderRadius.circular(5),
                       ),
                       child: _text(
-                        low ? 'SAFE' : 'ALPHA',
+                        low ? 'STEADIER' : 'GROWTH',
                         size: 10,
                         color: accent,
                         bold: true,
@@ -247,10 +310,8 @@ class InvestScreenState extends State<InvestScreen> {
   Widget _selection() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      _text('Invest', size: 25, bold: true),
-      const SizedBox(height: 6),
-      _text('Choose Your Risk Level', color: const Color(0xFF485B77)),
-      const SizedBox(height: 26),
+      const ScreenTitle('Invest', 'Choose Your Risk Level'),
+      const SizedBox(height: 20),
       _riskCard(true),
       const SizedBox(height: 16),
       _riskCard(false),
@@ -278,7 +339,7 @@ class InvestScreenState extends State<InvestScreen> {
               child: _text(
                 '$_risk Strategy',
                 size: 12,
-                color: const Color(0xFF00A83E),
+                color: appAccentTextColor,
                 bold: true,
               ),
             ),
@@ -323,6 +384,26 @@ class InvestScreenState extends State<InvestScreen> {
           size: 12,
           color: _muted,
         ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final amount in const [10000, 50000, 100000, 500000])
+              AnimatedButtonInteraction(
+                child: ActionChip(
+                  label: Text(formatRupees(amount)),
+                  labelStyle: const TextStyle(fontSize: 12, color: _ink),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  onPressed: () => setState(
+                    () => _amount.text = formatRupees(amount).substring(1),
+                  ),
+                ),
+              ),
+          ],
+        ),
         const SizedBox(height: 28),
         _text('Investment Tenure', bold: true),
         const SizedBox(height: 10),
@@ -339,17 +420,19 @@ class InvestScreenState extends State<InvestScreen> {
                 selected: _tenure == index,
                 showCheckmark: false,
                 onSelected: (_) => setState(() => _tenure = index),
-                selectedColor: Colors.white,
+                selectedColor: appAccentTintColor,
                 backgroundColor: Colors.white,
                 labelStyle: TextStyle(
                   fontSize: 13,
-                  color: _tenure == index ? primaryButtonColor : _ink,
+                  color: _tenure == index ? appAccentTextColor : _ink,
                   fontWeight: _tenure == index
                       ? FontWeight.w700
                       : FontWeight.w400,
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 9),
-                side: const BorderSide(color: _border),
+                side: BorderSide(
+                  color: _tenure == index ? primaryButtonColor : _border,
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -358,22 +441,62 @@ class InvestScreenState extends State<InvestScreen> {
           ),
         ),
         const SizedBox(height: 28),
-        _button(_loading ? 'Generating Plan...' : 'Generate Plan', _generatePlan),
+        AnimatedPrimaryButton(
+          text: _loading ? 'Generating Plan...' : 'Generate Plan',
+          loading: _loading,
+          onTap: _generatePlan,
+        ),
       ],
     ),
   );
 
-  Widget _summaryItem(String label, String value, {Color color = _ink}) =>
+  /// One holding or stock idea, with optional share and amount on the right.
+  Widget _holding({
+    required String title,
+    String subtitle = '',
+    String reason = '',
+    Color? color,
+    int? weight,
+    num? amount,
+  }) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      if (color != null) ...[
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Icon(Icons.circle, size: 10, color: color),
+        ),
+        const SizedBox(width: 10),
+      ],
       Expanded(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _text(label, size: 10, color: _muted),
-            const SizedBox(height: 4),
-            _text(value, size: 13, color: color, bold: true),
+            _text(title, size: 13, bold: true),
+            if (subtitle.isNotEmpty) ...[
+              const SizedBox(height: 2),
+              _text(subtitle, size: 11, color: const Color(0xFF485B77)),
+            ],
+            if (reason.isNotEmpty) ...[
+              const SizedBox(height: 3),
+              _text(reason, size: 11, color: _muted),
+            ],
           ],
         ),
-      );
+      ),
+      if (weight != null && amount != null) ...[
+        const SizedBox(width: 10),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            _text('$weight%', size: 13, bold: true),
+            const SizedBox(height: 2),
+            _text(formatRupees(amount), size: 11, color: _muted),
+          ],
+        ),
+      ],
+    ],
+  );
 
   Widget _recommendation() {
     final data = _recommendationData!;
@@ -381,29 +504,35 @@ class InvestScreenState extends State<InvestScreen> {
     final research = data['research_results'] as Map<String, dynamic>?;
     final positions = (data['portfolio_allocation'] as List<dynamic>)
         .cast<Map<String, dynamic>>();
-    final names = positions.map((item) => (item['instrument'] ?? item['stock']).toString()).toList();
+    List<Map<String, dynamic>> stockList(String key) =>
+        ((research?[key] as List<dynamic>?) ?? const [])
+            .cast<Map<String, dynamic>>();
+    String describe(Map<String, dynamic> stock) =>
+        '${stock['name']} · ${stock['sector']}';
+    final details = {
+      for (final stock in stockList('stock_details')) stock['symbol']: stock,
+    };
+    final alternatives = stockList('alternatives');
+    final portfolio = data['portfolio'] as Map<String, dynamic>?;
+    final suggestions =
+        ((portfolio?['suggestions'] as List<dynamic>?) ?? const []);
     final weights = positions.map((item) => (item['allocation_percentage'] as num).toInt()).toList();
     final expectedReturn = data['expected_return'].toString();
     final finalRecommendation = data['final_recommendation'].toString();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _panel(
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _summaryItem('RISK LEVEL', _risk, color: const Color(0xFF00A83E)),
-              const SizedBox(width: 12),
-              _summaryItem('AMOUNT', _money(_value)),
-              const SizedBox(width: 12),
-              _summaryItem('TENURE', _tenures[_tenure]),
-            ],
-          ),
-          color: const Color(0xFFF1F5F9),
-          padding: 15,
+        AppHero(
+          label: 'AMOUNT',
+          value: formatRupees(_value),
+          stats: [
+            ('RISK LEVEL', _risk),
+            ('TENURE', _tenures[_tenure]),
+            ('EXP. RETURN P.A.', expectedReturn),
+          ],
         ),
         const SizedBox(height: 26),
-        _text('AI-GENERATED PORTFOLIO', color: _muted, bold: true),
+        const SectionTitle('Your plan'),
         const SizedBox(height: 16),
         _panel(
           Column(
@@ -426,11 +555,17 @@ class InvestScreenState extends State<InvestScreen> {
                               bold: true,
                             ),
                             const SizedBox(height: 4),
-                            _text(
-                              risk['strategy'].toString(),
-                              size: 16,
-                              color: const Color(0xFF00A83E),
-                              bold: true,
+                            SizedBox(
+                              width: 80,
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: _text(
+                                  risk['strategy'].toString(),
+                                  size: 16,
+                                  color: appAccentTextColor,
+                                  bold: true,
+                                ),
+                              ),
                             ),
                           ],
                         ),
@@ -440,15 +575,15 @@ class InvestScreenState extends State<InvestScreen> {
                   final description = Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _text(
-                        _lowRisk ? 'Risk Analysis' : 'Research Results',
-                        bold: true,
-                      ),
+                      _text('Why this mix', bold: true),
                       const SizedBox(height: 8),
                       _text(
-                        research == null
-                            ? risk['risk_summary'].toString()
-                            : '${risk['risk_summary']}\n${research['summary'] ?? ''}\nMarket sentiment: ${research['market_sentiment'] ?? 'Not assessed'}\n${(research['recommended_stocks'] as List<dynamic>).join(', ')}',
+                        [
+                          risk['risk_summary'],
+                          ?research?['summary'],
+                          if (research != null)
+                            'Market sentiment: ${research['market_sentiment'] ?? 'Not assessed'}',
+                        ].join('\n'),
                         size: 12,
                         color: const Color(0xFF485B77),
                       ),
@@ -472,71 +607,102 @@ class InvestScreenState extends State<InvestScreen> {
                 },
               ),
               const SizedBox(height: 20),
-              for (var i = 0; i < names.length; i++)
+              for (final (i, item) in positions.indexed)
                 Padding(
                   padding: EdgeInsets.only(
-                    bottom: i == names.length - 1 ? 0 : 14,
+                    bottom: i == positions.length - 1 ? 0 : 16,
                   ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.circle, size: 10, color: _colors[i % _colors.length]),
-                      const SizedBox(width: 10),
-                      Expanded(child: _text(names[i], size: 12)),
-                      const SizedBox(width: 8),
-                      _text('${weights[i]}%', size: 12, bold: true),
-                      const SizedBox(width: 10),
-                      _text(
-                        _money(positions[i]['allocation_amount'] as num),
-                        size: 11,
-                        color: _muted,
-                      ),
-                    ],
+                  child: _holding(
+                    title: (item['instrument'] ?? item['stock']).toString(),
+                    subtitle: details[item['stock']] != null
+                        ? describe(details[item['stock']]!)
+                        : (item['category'] ?? '').toString(),
+                    reason:
+                        (item['reason'] ??
+                                details[item['stock']]?['reason'] ??
+                                '')
+                            .toString(),
+                    color: _colors[i % _colors.length],
+                    weight: weights[i],
+                    amount: item['allocation_amount'] as num,
                   ),
                 ),
             ],
           ),
           padding: 15,
         ),
+        if (suggestions.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          const SectionTitle('Suggestions for you'),
+          const SizedBox(height: 12),
+          _panel(
+            Column(
+              children: [
+                for (final (i, suggestion) in suggestions.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: i == suggestions.length - 1 ? 0 : 12,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.lightbulb_outline,
+                          size: 18,
+                          color: Color(0xFFF59E0B),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: _text(suggestion.toString(), size: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+            padding: 15,
+          ),
+        ],
+        if (alternatives.isNotEmpty) ...[
+          const SizedBox(height: 24),
+          const SectionTitle('Other stocks to explore'),
+          const SizedBox(height: 12),
+          _panel(
+            Column(
+              children: [
+                for (final (i, stock) in alternatives.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(
+                      bottom: i == alternatives.length - 1 ? 0 : 16,
+                    ),
+                    child: _holding(
+                      title: stock['symbol'].toString(),
+                      subtitle: describe(stock),
+                      reason: (stock['reason'] ?? '').toString(),
+                    ),
+                  ),
+              ],
+            ),
+            padding: 15,
+          ),
+        ],
         const SizedBox(height: 24),
         _panel(
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: 16,
-            runSpacing: 12,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _text(
-                    'FINAL RECOMMENDATION',
-                    size: 11,
-                    color: const Color(0xFF00A83E),
-                  ),
-                  const SizedBox(height: 5),
-                  _text(finalRecommendation, size: 13, bold: true),
-                ],
+              _text(
+                'FINAL RECOMMENDATION',
+                size: 11,
+                color: appAccentTextColor,
+                bold: true,
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  _text(
-                    'EXP. RETURN',
-                    size: 11,
-                    color: const Color(0xFF00A83E),
-                  ),
-                  const SizedBox(height: 5),
-                  _text(
-                    '$expectedReturn illustrative p.a.',
-                    size: 13,
-                    color: const Color(0xFF00A83E),
-                    bold: true,
-                  ),
-                ],
-              ),
+              const SizedBox(height: 6),
+              _text(finalRecommendation, size: 13, bold: true),
             ],
           ),
-          color: const Color(0xFFDCFCE7),
-          padding: 15,
+          color: appAccentTintColor,
+          padding: 16,
         ),
         const SizedBox(height: 12),
         _text(
@@ -545,27 +711,7 @@ class InvestScreenState extends State<InvestScreen> {
           color: _muted,
         ),
         const SizedBox(height: 20),
-        _button(
-          'Invest Now',
-          () => showDialog<void>(
-            context: context,
-            builder: (context) => AlertDialog(
-              elevation: 0,
-              title: const Text('Investment preview'),
-              content: Text(
-                '${_money(_value)} • $_risk • ${_tenures[_tenure]}\n\nInvestment execution is not connected yet. No money has been invested.',
-              ),
-              actions: [
-                AnimatedButtonInteraction(
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(context),
-                    child: const Text('Done'),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        _button('Invest Now', _invest),
       ],
     );
   }
@@ -582,7 +728,7 @@ class InvestScreenState extends State<InvestScreen> {
             step: _step,
             child: SingleChildScrollView(
               key: ValueKey(_step),
-              padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+              padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -649,7 +795,7 @@ class _AllocationPainter extends CustomPainter {
         sweep,
         false,
         Paint()
-          ..color = _colors[i]
+          ..color = _colors[i % _colors.length]
           ..style = PaintingStyle.stroke
           ..strokeWidth = 20,
       );
