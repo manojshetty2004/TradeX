@@ -2,7 +2,7 @@ import 'package:app/screens/app_shell.dart';
 import 'package:app/widgets/animated_app_navigation.dart';
 import 'package:app/screens/home_screen.dart';
 import 'package:app/screens/portfolio_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -17,7 +17,7 @@ void main() {
     await tester.tap(find.byTooltip('Portfolio'));
     await tester.pumpAndSettle();
     expect(find.byType(PortfolioScreen), findsOneWidget);
-    expect(find.text('+₹1,35,230 (+38.6%)'), findsOneWidget);
+    expect(find.text('₹0 (0%)'), findsOneWidget);
     expect(find.text('Mutual Funds (35%)'), findsOneWidget);
     expect(find.text('Axis Bluechip'), findsOneWidget);
     expect(tester.takeException(), isNull);

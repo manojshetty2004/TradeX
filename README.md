@@ -35,22 +35,54 @@ The system combines market research, risk assessment, and portfolio management t
 ## System Architecture
 
 ```text
-Flutter App
+Flutter app (frontend/app)
+      ↓  POST /recommend
+Orchestrator :8000
       ↓
-FastAPI Backend
-      ↓
+Risk Agent :8001
+      ├─ Low ─────────────────────────────┐
+      └─ MediumHigh → Research Agent :8003 ┤
+                                          ↓
+                              Portfolio Agent :8002
+```
 
-Research Agent
-      ↓
-Market Insights
+Each agent is an independent FastAPI service. The Research Agent currently
+returns clearly labeled sample data from `data/research.json`. There is no database or authentication
+service yet.
 
-Risk Agent
-      ↓
-Risk-Based Allocation
+## Project Structure
 
-Portfolio Agent
-      ↓
-Final Recommendations
+```text
+agents/
+  risk/          Risk strategy and routing
+  research/      Stock recommendations (sample data)
+  portfolio/     Final allocation
+orchestrator/    Public API that coordinates the agents
+frontend/app/    Flutter app
+data/            Data the Research Agent reads (research.json)
+scripts/         Local development scripts
+```
 
-      ↓
-PostgreSQL Database
+## Getting Started
+
+Requires Python 3.11 and Flutter.
+
+```bash
+./scripts/start_local_backend.sh   # terminal 1: orchestrator and all agents
+cd frontend/app && flutter run     # terminal 2: app
+```
+
+See [frontend/app/README.md](frontend/app/README.md) for web and physical-device
+setup, and [orchestrator/README.md](orchestrator/README.md) for the API.
+
+## Tests
+
+Run from the repository root after the start script has created `.venv`:
+
+```bash
+for agent in risk research portfolio; do
+  (cd "agents/$agent" && ../../.venv/bin/python -m pytest -q)
+done
+.venv/bin/python -m pytest -q orchestrator/tests
+(cd frontend/app && flutter test)
+```

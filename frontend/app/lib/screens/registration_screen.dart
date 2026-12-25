@@ -1,7 +1,7 @@
 import '../widgets/auth_tabs.dart';
 import '../widgets/screen_transition.dart';
 import '../widgets/animated_primary_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 const _background = Color(0xFFF7F9FB);

@@ -1,5 +1,5 @@
 import '../widgets/animated_primary_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _background = Color(0xFFF7F9FB);
 const _surface = Color(0xFFF1F5F9);

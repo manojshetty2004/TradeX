@@ -1,5 +1,5 @@
 import '../widgets/animated_primary_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, this.onNavigate});
@@ -315,7 +315,7 @@ class HomeScreen extends StatelessWidget {
                             textBaseline: TextBaseline.alphabetic,
                             children: [
                               Text(
-                                '₹4,85,230',
+                                '₹0',
                                 style: TextStyle(
                                   fontSize: 34,
                                   letterSpacing: 1,
@@ -338,7 +338,7 @@ class HomeScreen extends StatelessWidget {
                           children: [
                             Icon(Icons.trending_up, color: _green, size: 16),
                             Text(
-                              '+₹11,400 (+2.4%)',
+                              '₹0 (0%)',
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,

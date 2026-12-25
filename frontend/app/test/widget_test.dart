@@ -2,7 +2,7 @@ import 'package:app/screens/app_shell.dart';
 import 'package:app/main.dart';
 import 'package:app/screens/home_screen.dart';
 import 'package:app/screens/login_screen.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -47,7 +47,7 @@ void main() {
     await tester.tap(find.text('Login Securely'));
     await tester.pumpAndSettle();
     expect(find.byType(HomeScreen), findsOneWidget);
-    expect(find.text('₹4,85,230'), findsOneWidget);
+    expect(find.text('₹0'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('View All'));
     await tester.pumpAndSettle();

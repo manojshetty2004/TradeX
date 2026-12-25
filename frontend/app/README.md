@@ -1,17 +1,37 @@
-# app
+# Tradex app
 
-A new Flutter project.
+## Run the app with plan generation
 
-## Getting Started
+From the repository root, start the API and all four agents in one terminal:
 
-This project is a starting point for a Flutter application.
+```bash
+./scripts/start_local_backend.sh
+```
 
-A few resources to get you started if this is your first Flutter project:
+The first run creates a root `.venv` and installs the backend requirements. Keep
+the script running while using the app. It writes service logs to
+`$TMPDIR/tradex-backend-logs` (usually `/tmp/tradex-backend-logs`).
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+In a second terminal, run Flutter:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+cd frontend/app
+flutter run
+```
+
+The default API address works with the iOS simulator and Android emulator. For
+Flutter web, use the allowed local origin:
+
+```bash
+flutter run -d chrome --web-port 8080
+```
+
+For a physical Android device, set
+`TRADEX_API_BASE_URL` to the computer's LAN address and port 8000, for example:
+
+```bash
+flutter run --dart-define=TRADEX_API_BASE_URL=http://192.168.1.10:8000
+```
+
+The device and computer must be on the same network. For deployed apps, use an
+HTTPS API URL.

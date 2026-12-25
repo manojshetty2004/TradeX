@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const appBorderColor = Color(0xFFE5E7EB);
 const appAccentColor = Color(0xFF22C55E);

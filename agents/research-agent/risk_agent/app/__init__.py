@@ -1,1 +1,0 @@
-"""TradeX Risk Agent application."""

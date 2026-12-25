@@ -20,7 +20,8 @@ class RecommendRequest(BaseModel):
     @field_validator("investment_amount")
     @classmethod
     def check_precision(cls, value: Decimal) -> Decimal:
-        if value.as_tuple().exponent < -2:
+        exponent = value.as_tuple().exponent
+        if isinstance(exponent, int) and exponent < -2:
             raise ValueError("investment_amount supports at most two decimal places")
         return value
 

@@ -1,7 +1,7 @@
 import '../widgets/screen_transition.dart';
 import '../widgets/animated_primary_button.dart';
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../services/api_service.dart';
 
@@ -47,13 +47,12 @@ class InvestScreenState extends State<InvestScreen> {
   Map<String, dynamic>? _recommendationData;
   bool _loading = false;
   static const _tenures = [
-    '6 Months',
     '1 Year',
     '3 Years',
     '5 Years',
     '10 Years',
   ];
-  static const _years = [0.5, 1.0, 3.0, 5.0, 10.0];
+  static const _years = [1.0, 3.0, 5.0, 10.0];
   String get _risk => _lowRisk ? 'Low Risk' : 'Medium / High Risk';
   double get _value => double.tryParse(_amount.text.replaceAll(',', '')) ?? 0;
 
@@ -72,12 +71,6 @@ class InvestScreenState extends State<InvestScreen> {
 
   Future<void> _generatePlan() async {
     if (_loading || !_form.currentState!.validate()) return;
-    if (_tenure == 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select a tenure of at least 1 year.')),
-      );
-      return;
-    }
     FocusScope.of(context).unfocus();
     setState(() => _loading = true);
     try {

@@ -1,6 +1,6 @@
 import 'package:app/screens/app_shell.dart';
 import 'package:app/widgets/animated_app_navigation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

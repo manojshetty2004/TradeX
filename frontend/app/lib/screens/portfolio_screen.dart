@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _background = Color(0xFFF7F9FB);
 const _surface = Color(0xFFF1F5F9);
@@ -57,8 +57,8 @@ class PortfolioScreen extends StatelessWidget {
             spacing: 20,
             runSpacing: 16,
             children: [
-              _value('INVESTED VALUE', '₹3,50,000'),
-              _value('CURRENT VALUE', '₹4,85,230', right: true),
+              _value('INVESTED VALUE', '₹0'),
+              _value('CURRENT VALUE', '₹0', right: true),
             ],
           ),
         ),
@@ -77,7 +77,7 @@ class PortfolioScreen extends StatelessWidget {
                 size: 12,
                 color: const Color(0xFF485B77),
               ),
-              _text('+₹1,35,230 (+38.6%)', size: 14, color: _green, bold: true),
+              _text('₹0 (0%)', size: 14, color: _green, bold: true),
             ],
           ),
         ),

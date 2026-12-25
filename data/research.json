@@ -1,0 +1,6 @@
+{
+  "recommended_stocks": ["TCS", "INFY", "RELIANCE", "HDFCBANK"],
+  "market_sentiment": "Not assessed",
+  "data_status": "sample",
+  "summary": "Sample stock symbols for local integration testing; no live research or market sentiment assessment."
+}

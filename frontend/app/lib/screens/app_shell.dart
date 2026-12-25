@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../widgets/animated_app_navigation.dart';
 import '../widgets/screen_transition.dart';

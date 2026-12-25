@@ -1,6 +1,6 @@
 import '../widgets/screen_transition.dart';
 import '../widgets/animated_primary_button.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'login_screen.dart';
 

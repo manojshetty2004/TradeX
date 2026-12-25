@@ -37,6 +37,7 @@ def stock_weights(count: int) -> list[int]:
 
 
 def build_portfolio(request: PortfolioRequest) -> PortfolioResponse:
+    positions: list[FundPosition | StockPosition]
     if isinstance(request, LowPortfolioRequest):
         allocation = request.allocation.model_dump()
         keys = list(LOW_INSTRUMENTS)
